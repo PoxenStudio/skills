@@ -1,0 +1,9 @@
+{
+  "skill_id": "cangjie",
+  "name": "仓颉Skill",
+  "description": "把书蒸馏成可执行的 Agent Skills",
+  "version": "1.0.0",
+  "author": "kangarooking ",
+  "publish_date": "2026-12-09",
+  "repo_url": "https://github.com/kangarooking/cangjie-skill"
+}
