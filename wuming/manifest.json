@@ -1,0 +1,9 @@
+{
+  "skill_id": "books_wuming",
+  "name": "无名图书",
+  "description": "从无名图书网检索图书元数据（书名、作者、出版时间、封面与详情链接）及AI 导读信息等",
+  "version": "1.0.0",
+  "author": "Wuming",
+  "publish_date": "2026-12-09",
+  "repo_url": "https://www.book345.com/skill/wuming-books/SKILL.md"
+}
