@@ -1,8 +1,8 @@
 {
   "skill_id": "douban",
   "name": "Douban Metadata",
-  "description": "从豆瓣(V2)检索图书元数据（书名、作者、出版社、ISBN、出版日期、评分、简介、丛书与封面链接）",
-  "version": "1.0.0",
+  "description": "从豆瓣检索图书元数据（书名、作者、出版社、ISBN、出版日期、评分、简介、丛书与封面链接），并支持下载封面",
+  "version": "1.1.0",
   "author": "PoxenStudio",
   "publish_date": "2026-12-09",
   "repo_url": "https://github.com/PoxenStudio/skills"

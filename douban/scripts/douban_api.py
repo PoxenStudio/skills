@@ -37,6 +37,19 @@ class BlockedError(RuntimeError):
     pass
 
 
+def _parse_js_challenge_cookies(html):
+    cookies = {}
+    m_wt = re.search(r"WTKkN\s*:\s*(\d+)", html)
+    m_bo = re.search(r"bOYDu\s*:\s*(\d+)", html)
+    m_wy = re.search(r"wyeCN\s*:\s*(\d+)", html)
+    if m_wt and m_bo and m_wy:
+        cookies["__tst_status"] = str(int(m_wt.group(1)) + int(m_bo.group(1)) + int(m_wy.group(1)))
+    m_eo = re.search(r"iTyzs\s*\([^,]+,\s*(\d+)\)", html)
+    if m_eo:
+        cookies["EO_Bot_Ssid"] = m_eo.group(1)
+    return cookies
+
+
 def _headers(ua):
     return {
         "User-Agent": ua,
@@ -313,14 +326,58 @@ def build_book(item, search_url, ua, isbn="", with_detail=True):
     }
 
 
+def download_cover(cover_url, book_url, output):
+    ua = random.choice(UA_LIST)
+    headers = {**_headers(ua), "Referer": book_url}
+    session = requests.Session()
+    try:
+        response = session.get(cover_url, headers=headers, timeout=20)
+        response.raise_for_status()
+        content_type = response.headers.get("Content-Type", "")
+        if "text/html" in content_type:
+            cookies = _parse_js_challenge_cookies(response.text)
+            if cookies:
+                response = session.get(cover_url, headers=headers, cookies=cookies, timeout=20)
+                response.raise_for_status()
+                content_type = response.headers.get("Content-Type", "")
+        if "image" not in content_type:
+            raise RuntimeError(f"封面下载失败，响应非图片: {content_type}")
+    except requests.exceptions.RequestException as exc:
+        raise RuntimeError(f"封面下载失败: {exc}") from exc
+
+    path = Path(output)
+    if not path.suffix:
+        suffix = ".jpg"
+        if "png" in content_type:
+            suffix = ".png"
+        elif "webp" in content_type:
+            suffix = ".webp"
+        elif "gif" in content_type:
+            suffix = ".gif"
+        path = path.with_suffix(suffix)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(response.content)
+    return {
+        "book_url": book_url,
+        "cover_url": cover_url,
+        "path": str(path),
+        "content_type": content_type,
+        "bytes": len(response.content),
+    }
+
+
 def main():
-    parser = argparse.ArgumentParser(description="豆瓣(V2)图书元数据检索")
+    parser = argparse.ArgumentParser(description="豆瓣(V2)图书元数据检索与封面下载")
     sub = parser.add_subparsers(dest="command", required=True)
     search_parser = sub.add_parser("search", help="按书名或 ISBN 检索")
     search_parser.add_argument("--title", default="", help="书名")
     search_parser.add_argument("--isbn", default="", help="ISBN；提供后优先使用")
     search_parser.add_argument("--limit", type=int, default=2, help="返回数量，默认 2，最大 5")
     search_parser.add_argument("--no-detail", action="store_true", help="只使用搜索结果字段，不抓详情页")
+    cover_parser = sub.add_parser("cover", help="下载封面")
+    cover_parser.add_argument("--book-url", required=True, help="书籍详情页 URL，用作 Referer")
+    cover_parser.add_argument("--cover-url", required=True, help="封面图片 URL")
+    cover_parser.add_argument("--output", required=True, help="保存路径")
     args = parser.parse_args()
 
     if args.command == "search":
@@ -350,6 +407,13 @@ def main():
                 "books": books,
             },
         }, ensure_ascii=False, indent=2))
+    elif args.command == "cover":
+        try:
+            result = download_cover(args.cover_url, args.book_url, args.output)
+        except RuntimeError as exc:
+            print(json.dumps({"err": "douban.cover.failed", "msg": str(exc)}, ensure_ascii=False, indent=2))
+            sys.exit(1)
+        print(json.dumps({"err": "ok", "data": result}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
