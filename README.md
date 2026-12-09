@@ -30,7 +30,7 @@ export MYBOOKS_PASSWORD="your_password"
 
 | Skill | 数据源 | 说明 | 版本 |
 |-------|--------|------|------|
-| [douban](douban/SKILL.md) | 豆瓣(V2) | 按书名或 ISBN 检索，默认抓取前两条详情页补全信息 | 1.0.0 |
+| [douban](douban/SKILL.md) | 豆瓣(V2) | 按书名或 ISBN 检索，默认抓取前两条详情页补全信息，支持下载封面 | 1.1.0 |
 | [baike](baike/SKILL.md) | 百度百科 | 按书名检索中文图书词条 | 1.0.0 |
 | [calibre](calibre/SKILL.md) | Google Books / Amazon | 按 ISBN 或书名检索，Google 评分转 0–10 | 1.0.0 |
 | [neodb](neodb/SKILL.md) | NeoDB | 按书名或 ISBN 检索 | 1.0.0 |
@@ -39,6 +39,12 @@ export MYBOOKS_PASSWORD="your_password"
 | [youshu](youshu/SKILL.md) | 优书网 | 按书名检索网络小说，包含标签和评分 | 1.0.0 |
 
 元数据类 skill 的依赖见各自目录下的 `requirements.txt`，调用方式见对应的 `SKILL.md`。
+
+### 作者信息
+
+| Skill | 数据源 | 说明 | 版本 |
+|-------|--------|------|------|
+| [douban_author](douban_author/SKILL.md) | 豆瓣 | 按作者名查询作者信息、简介和属性，并下载头像 | 1.0.0 |
 
 ### 地图工具
 
