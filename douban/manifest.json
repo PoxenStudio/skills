@@ -1,6 +1,6 @@
 {
   "skill_id": "douban",
-  "name": "Douban Metadata",
+  "name": "豆瓣图书刮削",
   "description": "从豆瓣检索图书元数据（书名、作者、出版社、ISBN、出版日期、评分、简介、丛书与封面链接），并支持下载封面",
   "version": "1.0.0",
   "author": "PoxenStudio",

@@ -1,6 +1,6 @@
 {
   "skill_id": "baike",
-  "name": "Baidu Baike Metadata",
+  "name": "百度百科图书刮削",
   "description": "从百度百科检索图书元数据（书名、作者、出版社、ISBN、出版时间、简介与封面链接）",
   "version": "1.0.0",
   "author": "PoxenStudio",

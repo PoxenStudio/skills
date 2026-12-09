@@ -1,9 +1,0 @@
-{
-  "skill_id": "youshu",
-  "name": "Youshu Metadata",
-  "description": "从优书网检索网络小说元数据（书名、作者、标签、评分、简介、首发网站与封面链接）",
-  "version": "1.0.0",
-  "author": "PoxenStudio",
-  "publish_date": "2026-12-09",
-  "repo_url": "https://github.com/PoxenStudio/skills"
-}
