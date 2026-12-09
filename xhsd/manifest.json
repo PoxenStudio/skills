@@ -1,0 +1,9 @@
+{
+  "skill_id": "xhsd",
+  "name": "XHSD Metadata",
+  "description": "从新华书店按 ISBN 检索实体书元数据（书名、作者、出版社、内容简介与封面链接）",
+  "version": "1.0.0",
+  "author": "PoxenStudio",
+  "publish_date": "2026-12-09",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}
