@@ -1,0 +1,76 @@
+# MyBooks Skills
+
+本仓库是 [MyBooks](https://github.com/PoxenStudio/mybooks) 生态下的 agent skills 集合，用于书库管理、图书元数据检索和阅读相关操作。
+
+## MyBooks 生态
+
+- **[MyBooks](https://github.com/PoxenStudio/mybooks)**：个人书库管理系统，负责电子书与实体书的存储、分类、搜索、元数据管理和阅读进度管理。
+- **[MyReader](https://github.com/PoxenStudio/myreader)**：与 MyBooks 深度绑定的电子书阅读器，用于阅读 MyBooks 书库中的书籍。
+
+
+## Skills
+
+### 书库操作
+
+| Skill | 说明 | 版本 |
+|-------|------|------|
+| [mybooks](mybooks/SKILL.md) | 连接 MyBooks 书库，搜索/管理书籍、更新元数据、管理阅读状态和书单、上传电子书、TTS 有声书等 | 1.1.0 |
+
+使用 `mybooks` 前需要配置：
+
+```bash
+export MYBOOKS_HOST="http://127.0.0.1:8082"
+export MYBOOKS_USER="admin"
+export MYBOOKS_PASSWORD="your_password"
+```
+
+### 图书元数据
+
+以下 skills 均可独立运行，返回统一结构的 JSON：书名、作者、出版社、ISBN、出版日期、标签、评分、简介、封面和详情链接。
+
+| Skill | 数据源 | 说明 | 版本 |
+|-------|--------|------|------|
+| [douban](douban/SKILL.md) | 豆瓣(V2) | 按书名或 ISBN 检索，默认抓取前两条详情页补全信息 | 1.0.0 |
+| [baike](baike/SKILL.md) | 百度百科 | 按书名检索中文图书词条 | 1.0.0 |
+| [calibre](calibre/SKILL.md) | Google Books / Amazon | 按 ISBN 或书名检索，Google 评分转 0–10 | 1.0.0 |
+| [neodb](neodb/SKILL.md) | NeoDB | 按书名或 ISBN 检索 | 1.0.0 |
+| [ujxsw](ujxsw/SKILL.md) | 悠久小说网 | 按书名检索网络小说 | 1.0.0 |
+| [xhsd](xhsd/SKILL.md) | 新华书店 | 仅支持 13 位 ISBN，适合实体书 | 1.0.0 |
+| [youshu](youshu/SKILL.md) | 优书网 | 按书名检索网络小说，包含标签和评分 | 1.0.0 |
+
+元数据类 skill 的依赖见各自目录下的 `requirements.txt`，调用方式见对应的 `SKILL.md`。
+
+### 地图工具
+
+| Skill | 说明 | 版本 |
+|-------|------|------|
+| [openstreet-map](openstreet-map/SKILL.md) | 用 OpenStreetMap 做地点地理编码，或为多个地点生成带标注的地图图片 | 1.0.0 |
+
+## 构建
+
+`build.sh` 会把 skill 打包到 `dist/`，包名带版本号：
+
+```bash
+./build.sh all        # 打包全部 skills
+./build.sh mybooks    # 只打包指定 skill
+```
+
+输出示例：
+
+```text
+dist/mybooks-1.1.0.zip
+dist/baike-1.0.0.zip
+```
+
+版本号优先读取 `manifest.json` 的 `version`，没有 manifest 时读取 `SKILL.md` frontmatter 的 `version`。打包时会排除 `__pycache__` 和 `node_modules`。
+
+每个 skill 目录包含：
+
+- `SKILL.md`：能力和调用说明
+- `manifest.json`：skill 元数据
+- `scripts/`：可执行脚本
+- `requirements.txt`：Python 依赖（部分 skill 提供）
+
+## 许可证
+
+MIT
