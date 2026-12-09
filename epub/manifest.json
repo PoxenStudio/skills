@@ -1,0 +1,9 @@
+{
+  "skill_id": "epub",
+  "name": "EPUB 电子书操作",
+  "description": "基于 ebooklib 读写 EPUB 元数据、查找与替换正文、替换封面",
+  "version": "1.0.0",
+  "author": "PoxenStudio",
+  "publish_date": "2026-12-09",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}

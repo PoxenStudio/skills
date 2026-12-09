@@ -24,6 +24,12 @@ export MYBOOKS_USER="admin"
 export MYBOOKS_PASSWORD="your_password"
 ```
 
+### 电子书处理
+
+| Skill | 说明 | 版本 |
+|-------|------|------|
+| [epub](epub/SKILL.md) | 读写 EPUB 元数据、查找与替换正文、替换封面，基于 ebooklib | 1.0.0 |
+
 ### 图书元数据
 
 以下 skills 均可独立运行，返回统一结构的 JSON：书名、作者、出版社、ISBN、出版日期、标签、评分、简介、封面和详情链接。
