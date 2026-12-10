@@ -5,8 +5,14 @@
 ## MyBooks 生态
 
 - **[MyBooks](https://github.com/PoxenStudio/mybooks)**：个人书库管理系统，负责电子书与实体书的存储、分类、搜索、元数据管理和阅读进度管理。
-- **[MyReader](https://github.com/PoxenStudio/myreader)**：与 MyBooks 深度绑定的电子书阅读器，用于阅读 MyBooks 书库中的书籍。
-
+- **[MyReader](https://github.com/PoxenStudio/MyReader)**：与 MyBooks 深度绑定的电子书阅读器，用于阅读 MyBooks 书库中的书籍。
+- **[MyNexus](https://github.com/PoxenStudio/MyNexus)**：你的阅读搭子。
+- **[MyNovel2EPUB](https://github.com/PoxenStudio/MyNovel2EPUB)**：专注于将本地或者电子书库MyBooks上的文本小说。
+- **[pdftools](https://github.com/PoxenStudio/pdftools)**：PDF 转 EPUB 转换等PDF处理工具。
+- **[Koreader plugin](https://github.com/PoxenStudio/mybooks-koreader-plugin)**：MyBooks KoReader 插件, 用于与 Koreader 集成。
+- **[MyDict](https://github.com/PoxenStudio/mydict)**：MyBooks 词典服务, 用于在 MyReader 中使用字典, 可以自定义词典。
+- **[MyMoments](https://github.com/PoxenStudio/MyMoments)**：家庭记事服务。
+- **[MyBrowser](https://github.com/PoxenStudio/MyBrowser)**：基于Chromium定制的MyBrowser 浏览器
 
 ## Skills
 
