@@ -38,12 +38,13 @@ export MYBOOKS_PASSWORD="your_password"
 
 ### 图书元数据
 
-以下 skills 均可独立运行，返回统一结构的 JSON：书名、作者、出版社、ISBN、出版日期、标签、评分、简介、封面和详情链接。
+以下 skills 均可独立运行，返回统一结构的 JSON：书名、作者、出版社、ISBN、出版日期、标签、评分、简介、封面和详情链接。数据源没有的字段返回空字符串或 `null`。
 
 | Skill | 数据源 | 说明 | 版本 |
 |-------|--------|------|------|
 | [douban](douban/SKILL.md) | 豆瓣(V2) | 按书名或 ISBN 检索，默认抓取前两条详情页补全信息，支持下载封面 | 1.1.0 |
 | [baike](baike/SKILL.md) | 百度百科 | 按书名检索中文图书词条 | 1.0.0 |
+| [tomato](tomato/SKILL.md) | 番茄小说 | 按书名或书籍 ID 检索网络小说，返回标签、连载状态、章节数、字数和封面链接 | 1.0.0 |
 | [calibre](calibre/SKILL.md) | Google Books / Amazon | 按 ISBN 或书名检索，Google 评分转 0–10 | 1.0.0 |
 | [neodb](neodb/SKILL.md) | NeoDB | 按书名或 ISBN 检索 | 1.0.0 |
 | [ujxsw](ujxsw/SKILL.md) | 悠久小说网 | 按书名检索网络小说 | 1.0.0 |
