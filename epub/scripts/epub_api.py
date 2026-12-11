@@ -160,7 +160,7 @@ def display_path(book, name):
 def load_book(path):
     target = Path(path)
     if not target.is_file():
-        raise EpubError(f"文件不存在: {target}", "epub.notfound")
+        raise EpubError(f"文件不存在: {target}", "epub.not_found")
     try:
         reader = epub.EpubReader(str(target), options={})
         book = reader.load()
@@ -598,7 +598,7 @@ def _convert_to_cover(book, item):
 def replace_cover(book, image_path):
     source = Path(image_path)
     if not source.is_file():
-        raise EpubError(f"封面文件不存在: {source}", "epub.notfound")
+        raise EpubError(f"封面文件不存在: {source}", "epub.not_found")
     data = source.read_bytes()
     ext, media_type = detect_image(data, source.suffix)
     item = find_cover_item(book)

@@ -21,26 +21,26 @@ pip install -r requirements.txt
 
 ```bash
 # 读取元数据
-<skill-installation-path>/scripts/epub_api.py metadata get --file book.epub
+python3 <skill-installation-path>/scripts/epub_api.py metadata get --file book.epub
 
 # 写入元数据，只传需要修改的字段
-<skill-installation-path>/scripts/epub_api.py metadata set --file book.epub \
+python3 <skill-installation-path>/scripts/epub_api.py metadata set --file book.epub \
   --title "三体" --author "刘慈欣" --publisher "重庆出版社" \
   --language zh-CN --date 2008-01-01 \
   --identifier "urn:isbn:9787536692930" \
   --description "……" --tag 科幻 --tag 小说
 
 # 查找正文
-<skill-installation-path>/scripts/epub_api.py text search --file book.epub --query "三体"
+python3 <skill-installation-path>/scripts/epub_api.py text search --file book.epub --query "三体"
 
 # 替换正文：--dry-run 只统计，--output 另存
-<skill-installation-path>/scripts/epub_api.py text replace --file book.epub \
+python3 <skill-installation-path>/scripts/epub_api.py text replace --file book.epub \
   --query "旧文本" --with "新文本" --dry-run
-<skill-installation-path>/scripts/epub_api.py text replace --file book.epub \
+python3 <skill-installation-path>/scripts/epub_api.py text replace --file book.epub \
   --query "旧文本" --with "新文本" --output new.epub
 
 # 替换封面
-<skill-installation-path>/scripts/epub_api.py cover set --file book.epub --image cover.png
+python3 <skill-installation-path>/scripts/epub_api.py cover set --file book.epub --image cover.png
 ```
 
 通用参数 `--verbose` 放在子命令前，用于向 stderr 输出调试日志。
@@ -200,4 +200,4 @@ pip install -r requirements.txt
 - 只保留 manifest 中登记的条目，未登记文件（DRM 加密信息、签名等）不会保留，不要用于带 DRM 的书籍。
 - `--author` 会清空旧作者及其 `refines` 信息（role、file-as）后重建。
 - 封面扩展名变化时会同步更新 manifest 与正文中的图片引用。
-- 退出码：0 成功，1 EPUB 处理失败，2 参数错误。错误码为 `params.invalid`、`epub.notfound`、`epub.invalid`、`epub.failed`。
+- 退出码：0 成功，1 EPUB 处理失败，2 参数错误。错误码为 `params.invalid`、`epub.not_found`、`epub.invalid`、`epub.failed`。

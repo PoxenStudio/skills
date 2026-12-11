@@ -64,6 +64,10 @@ export MYBOOKS_PASSWORD="your_password"
 |-------|------|------|
 | [openstreet-map](openstreet-map/SKILL.md) | 用 OpenStreetMap 做地点地理编码，或为多个地点生成带标注的地图图片 | 1.0.0 |
 
+## 文档
+
+- [Skill 生成规范](docs/skill-spec.md)
+
 ## 构建
 
 `build.sh` 会把 skill 打包到 `dist/`，包名带版本号：
