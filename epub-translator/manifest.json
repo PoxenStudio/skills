@@ -1,0 +1,9 @@
+{
+  "skill_id": "epub-translator",
+  "name": "EPUB 翻译",
+  "description": "拆包 EPUB、提取正文段落、回填译文并重新封包，支持保留原样式和段落级双语共存",
+  "version": "1.0.0",
+  "author": "PoxenStudio",
+  "publish_date": "2026-12-17",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}

@@ -37,6 +37,8 @@ skills
 *.zip
 *.7z
 
+docs/design
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
