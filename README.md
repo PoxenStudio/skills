@@ -36,6 +36,7 @@ export MYBOOKS_PASSWORD="your_password"
 |-------|------|------|
 | [epub](epub/SKILL.md) | 读写 EPUB 元数据、查找与替换正文、替换封面，基于 ebooklib | 1.0.0 |
 | [epub-translator](epub-translator/SKILL.md) | 拆包提取 EPUB 正文段落，由 agent 翻译后回填译文并重新封包，保留原样式，支持段落级双语共存 | 1.0.0 |
+| [epub-creator](epub-creator/SKILL.md) | 将 agent 指定的内容生成 EPUB，支持 JSON 项目文件或 Markdown 分章，可配置元数据、封面图、CSS 和章节目录 | 1.0.0 |
 
 ### 图书元数据
 

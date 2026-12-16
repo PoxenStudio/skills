@@ -1,0 +1,9 @@
+{
+  "skill_id": "epub-creator",
+  "name": "EPUB 生成",
+  "description": "将 agent 指定的内容生成 EPUB，支持元数据、封面、样式和 Markdown 分章",
+  "version": "1.0.0",
+  "author": "PoxenStudio",
+  "publish_date": "2026-12-17",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}
