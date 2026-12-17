@@ -79,7 +79,17 @@ export MYBOOKS_PASSWORD="your_password"
 
 ## 构建
 
-`build.sh` 会把 skill 打包到 `dist/`，包名带版本号：
+`build.sh` 会把 skill 打包到 `dist/`，包名带版本号。也可以用根目录的 `Makefile`：
+
+```bash
+make build                 # 打包全部 skills，等价于 ./build.sh all
+make build SKILL=mybooks   # 只打包指定 skill
+make build-mybooks         # 同上，按 skill 名构建
+make list                  # 列出可构建的 skills
+make clean                 # 删除 dist/
+```
+
+直接调用 `build.sh`：
 
 ```bash
 ./build.sh all        # 打包全部 skills
