@@ -38,6 +38,12 @@ export MYBOOKS_PASSWORD="your_password"
 | [epub-translator](epub-translator/SKILL.md) | 拆包提取 EPUB 正文段落，由 agent 翻译后回填译文并重新封包，保留原样式，支持段落级双语共存 | 1.0.0 |
 | [epub-creator](epub-creator/SKILL.md) | 将 agent 指定的内容生成 EPUB，支持 JSON 项目文件或 Markdown 分章，可配置元数据、封面图、CSS 和章节目录 | 1.0.0 |
 
+### 语音合成
+
+| Skill | 说明 | 版本 |
+|-------|------|------|
+| [edge-tts](edge-tts/SKILL.md) | 内置 PoxenStudio 维护的 edge-tts，查询语言和声音列表，把文本合成为 MP3 并可导出 SRT 字幕 | 1.0.0 |
+
 ### 图书元数据
 
 以下 skills 均可独立运行，返回统一结构的 JSON：书名、作者、出版社、ISBN、出版日期、标签、评分、简介、封面和详情链接。数据源没有的字段返回空字符串或 `null`。
