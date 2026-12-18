@@ -34,14 +34,14 @@ export MYBOOKS_PASSWORD="your_password"
 
 | Skill | 说明 | 版本 |
 |-------|------|------|
-| [zlibrary](zlibrary/SKILL.md) | 通过 MyBooks 的 zlibrary 外置工具搜索 Z-Library、下载并入库电子书，支持上传电子书草稿与确认发布 | 1.0.0 |
+| [zlibrary](zlibrary/SKILL.md) | 独立访问 Z-Library：搜索并下载电子书到本地，上传电子书草稿、编辑元数据/封面并确认发布，查看草稿箱与已上传状态 | 1.0.0 |
 
-使用 `zlibrary` 前需要配置 MyBooks 管理员账号，并在 MyBooks 中安装启用 `zlibrary` 外置工具（0.4.0+）：
+使用 `zlibrary` 前需要配置 Z-Library 账号（邮箱密码或 remix Cookie）：
 
 ```bash
-export MYBOOKS_HOST="http://127.0.0.1:8082"
-export MYBOOKS_USER="admin"
-export MYBOOKS_PASSWORD="your_password"
+export ZLIBRARY_EMAIL="you@example.com"
+export ZLIBRARY_PASSWORD="your_password"
+# 或者：export ZLIBRARY_REMIX_USERID="..." ZLIBRARY_REMIX_USERKEY="..."
 ```
 
 ### 电子书处理

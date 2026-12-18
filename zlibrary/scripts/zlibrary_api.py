@@ -1,36 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""zlibrary skill 的命令行入口：通过 MyBooks 的 zlibrary 外置工具
-搜索/下载入库 Z-Library，以及上传本地电子书为草稿并确认发布。
-
-环境变量：
-    MYBOOKS_HOST        MyBooks 服务地址（如 http://127.0.0.1:8082）
-    MYBOOKS_USER        管理员账号
-    MYBOOKS_PASSWORD    管理员密码
-    MYBOOKS_SSL_VERIFY  可选，false 时不校验自签名证书
-    MYBOOKS_ALLOW_INSECURE_HTTP  可选，true 时允许向非内网地址发明文 http
-
-Stdout 只输出一个 JSON 对象；调试日志走 stderr。
-"""
+"""zlibrary skill 命令行入口：独立访问 Z-Library（搜索 / 下载 / 上传草稿）。"""
 
 import argparse
-import ipaddress
 import json
 import logging
 import os
 import sys
 import traceback
-import urllib.parse
 
-import requests
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
 
-TOOL_PREFIX = "/api/toolbox/tool/zlibrary"
-REQUIRED_ENV_VARS = ("MYBOOKS_HOST", "MYBOOKS_USER", "MYBOOKS_PASSWORD")
-UPLOAD_EXTENSIONS = {
-    "pdf", "fb2", "epub", "lit", "mobi", "djvu", "djv",
-    "txt", "rtf", "azw", "azw3", "cbz",
-}
-COVER_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+import zlibrary_client as client_mod  # noqa: E402
+from zlibrary_client import Account, ZlibClient, ZlibError  # noqa: E402
+
+DEFAULT_TIMEOUT = 30
+DEFAULT_PAGE_LIMIT = 20
 LOG = logging.getLogger("zlibrary")
 
 
@@ -42,8 +29,6 @@ class CliError(Exception):
 
 
 class JsonArgumentParser(argparse.ArgumentParser):
-    """参数错误也按统一 JSON 信封输出，退出码 2。"""
-
     def error(self, message):
         emit({"err": "params.invalid", "msg": str(message)}, 2)
 
@@ -51,129 +36,6 @@ class JsonArgumentParser(argparse.ArgumentParser):
 def emit(payload, code=0):
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     raise SystemExit(code)
-
-
-def validate_host(host):
-    raw = str(host or "").strip()
-    parsed = urllib.parse.urlparse(raw)
-    if (parsed.scheme not in ("http", "https") or not parsed.hostname
-            or parsed.username or parsed.password):
-        raise CliError(
-            "params.invalid",
-            "MYBOOKS_HOST 必须形如 http(s)://host[:port]，且不能内嵌账号密码")
-    allow_http = str(
-        os.environ.get("MYBOOKS_ALLOW_INSECURE_HTTP", "false")
-    ).strip().lower() in ("true", "1", "yes")
-    if parsed.scheme == "http" and not allow_http:
-        name = parsed.hostname
-        try:
-            ip = ipaddress.ip_address(name)
-            local = ip.is_loopback or ip.is_private or ip.is_link_local
-        except ValueError:
-            local = name == "localhost" or name.endswith(".local")
-        if not local:
-            raise CliError(
-                "params.invalid",
-                "拒绝向非内网地址发送明文 http 凭据；请改用 https，"
-                "或显式设置 MYBOOKS_ALLOW_INSECURE_HTTP=true")
-    return "%s://%s%s" % (
-        parsed.scheme, parsed.netloc, parsed.path.rstrip("/"))
-
-
-def _env_verify_ssl(env):
-    value = str(env.get("MYBOOKS_SSL_VERIFY", "true")).strip().lower()
-    return value not in ("false", "0", "no", "off")
-
-
-class MyBooksClient(object):
-    """MyBooks REST 客户端：自动登录并在 user.need_login 时重登录一次。"""
-
-    def __init__(self, host, username, password, verify_ssl=True, timeout=60):
-        self.host = validate_host(host)
-        self.username = username
-        self.password = password
-        self.verify_ssl = verify_ssl
-        self.timeout = timeout
-        self.session_cookies = {}
-
-    def sign_in(self):
-        url = self.host + "/api/user/sign_in"
-        try:
-            resp = requests.post(
-                url,
-                data={"username": self.username, "password": self.password},
-                timeout=min(self.timeout, 30),
-                verify=self.verify_ssl,
-                allow_redirects=False,
-            )
-            resp.raise_for_status()
-            result = resp.json()
-        except requests.RequestException as exc:
-            raise CliError(
-                "httprequest.mybooks.login_failed",
-                "登录 %s 失败: %s" % (self.host, _short_error(exc)))
-        except ValueError:
-            raise CliError(
-                "httprequest.mybooks.login_failed",
-                "登录 %s 返回的不是合法 JSON" % self.host)
-        if not isinstance(result, dict) or result.get("err") != "ok":
-            raise CliError(
-                "httprequest.mybooks.login_failed",
-                "登录失败: %s" % _safe_server_message(result))
-        self.session_cookies.update(resp.cookies.get_dict())
-
-    def _request(self, method, path, *, json_body=None, data=None,
-                 files=None, timeout=None):
-        url = self.host + path
-        kwargs = {
-            "cookies": self.session_cookies,
-            "timeout": timeout or self.timeout,
-            "verify": self.verify_ssl,
-        }
-        if json_body is not None:
-            kwargs["json"] = json_body
-        if data is not None:
-            kwargs["data"] = data
-        if files is not None:
-            kwargs["files"] = files
-        try:
-            resp = requests.request(method, url, **kwargs)
-        except requests.RequestException as exc:
-            raise CliError(
-                "httprequest.mybooks.failed",
-                "%s %s 失败: %s" % (method, path, _short_error(exc)))
-        try:
-            payload = resp.json()
-        except ValueError:
-            raise CliError(
-                "httprequest.mybooks.failed",
-                "%s %s 返回非 JSON（HTTP %d）" % (
-                    method, path, resp.status_code))
-        if not isinstance(payload, dict):
-            raise CliError(
-                "httprequest.mybooks.failed",
-                "%s %s 返回结构异常" % (method, path))
-        return payload
-
-    def call(self, method, path, **kwargs):
-        result = self._request(method, TOOL_PREFIX + path, **kwargs)
-        if result.get("err") == "user.need_login":
-            self.sign_in()
-            result = self._request(method, TOOL_PREFIX + path, **kwargs)
-        return result
-
-
-def _short_error(exc):
-    text = str(exc or "")
-    return text[:300]
-
-
-def _safe_server_message(payload):
-    if not isinstance(payload, dict):
-        return "未知错误"
-    code = payload.get("err") or "unknown"
-    msg = payload.get("msg") or ""
-    return ("%s: %s" % (code, msg)) if msg else str(code)
 
 
 def _check_int_range(name, value, low, high):
@@ -184,38 +46,28 @@ def _check_int_range(name, value, low, high):
             "params.invalid", "%s 必须在 %d 到 %d 之间" % (name, low, high))
 
 
-def _check_local_file(path, allowed_exts, label):
-    raw = str(path or "").strip()
-    if not raw or not os.path.isfile(raw):
-        raise CliError("params.invalid", "%s不存在: %s" % (label, raw))
-    ext = os.path.splitext(raw)[1].lower().lstrip(".")
-    if ext not in allowed_exts:
-        raise CliError(
-            "params.invalid",
-            "%s扩展名 .%s 不支持；允许：%s" % (
-                label, ext or "?", ", ".join(sorted(allowed_exts))))
-    LOG.info("local %s: %s", label, raw)
-    return raw
-
-
 def build_parser():
     parser = JsonArgumentParser(
         prog="zlibrary_api.py",
-        description="MyBooks zlibrary 外置工具客户端：搜索/下载入库/上传 Z-Library")
-    parser.add_argument(
-        "--verbose", action="store_true",
-        help="向 stderr 输出调试日志（放在子命令之前）")
+        description="独立 Z-Library 工具：搜索、下载电子书到本地、上传草稿并确认发布")
+    parser.add_argument("--verbose", action="store_true",
+                        help="向 stderr 输出调试日志（放在子命令之前）")
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT,
+                        help="网络请求超时秒数，5-120，默认 30")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("config", help="读取 zlibrary 工具配置（账号密钥已由服务端掩码）")
-    sub.add_parser("health", help="探测入口与最终域名、EAPI 是否可用")
-    sub.add_parser("accounts", help="列出号池账号状态与剩余额度（掩码）")
+    sub.add_parser("health", help="测试入口跳转、最终域名与 EAPI 是否可用")
+    sub.add_parser("profile", help="查看当前账号信息与下载额度")
 
     search = sub.add_parser("search", help="搜索 Z-Library")
-    search.add_argument("-q", "--query", required=True, help="书名/作者/ISBN 关键词")
-    search.add_argument("--page", type=int, default=1, help="页码，1-100，默认 1")
+    search.add_argument("-q", "--query", required=True,
+                        help="书名/作者/ISBN 关键词")
+    search.add_argument("--page", type=int, default=1,
+                        help="页码，1-100，默认 1")
+    search.add_argument("--limit", type=int, default=DEFAULT_PAGE_LIMIT,
+                        help="每页条数，1-50，默认 20")
     search.add_argument("--language", action="append", default=None,
-                        help="语言代码，可重复：zh/en/ja/...（服务端映射为英文名）")
+                        help="语言代码，可重复：zh/en/ja/...")
     search.add_argument("--extension", action="append", default=None,
                         help="格式过滤，可重复：epub/pdf/mobi/...")
     search.add_argument("--year-from", type=int, default=None, help="起始年份")
@@ -224,31 +76,31 @@ def build_parser():
                         default=None, help="排序")
     search.add_argument("--exact", action="store_true", help="精确匹配")
 
-    download = sub.add_parser("download", help="下载搜索结果并自动入库（异步任务）")
+    download = sub.add_parser("download", help="下载 search 返回的书到本地文件")
     download.add_argument("--book-token", required=True,
                           help="search 返回的 book_token")
-    download.add_argument("--account-id", default=None,
-                          help="指定号池账号 id（默认按轮换规则自动选）")
+    download.add_argument("--output", required=True,
+                          help="输出电子书文件路径（父目录不存在时自动创建）")
+    download.add_argument("--overwrite", action="store_true",
+                          help="输出文件已存在时允许覆盖")
+    download.add_argument("--max-mb", type=int, default=512,
+                          help="下载大小上限（MB），1-4096，默认 512")
 
-    sub.add_parser("progress", help="查看下载/入库任务进度")
+    sub.add_parser("uploads", help="查看当前账号的草稿箱")
 
-    cancel = sub.add_parser("cancel", help="取消指定下载任务")
-    cancel.add_argument("--job-id", required=True, help="download 返回的 job_id")
-
-    sub.add_parser("uploads", help="列出当前进程内的 Z-Library 上传草稿")
+    sub.add_parser("uploaded", help="查看当前账号的已上传列表与审核状态")
 
     upload = sub.add_parser("upload", help="上传本地电子书为 Z-Library 草稿（不发布）")
     upload.add_argument("--file", required=True,
-                        help="用户明确给出的电子书路径（pdf/fb2/epub/lit/mobi/"
-                             "djvu/djv/txt/rtf/azw/azw3/cbz）")
-    upload.add_argument("--account-id", default=None,
-                        help="指定号池账号 id（上传不消耗下载额度）")
+                        help="本地电子书路径（pdf/fb2/epub/lit/mobi/djvu/djv/"
+                             "txt/rtf/azw/azw3/cbz）")
 
-    save = sub.add_parser("upload-save", help="修改上传草稿的元数据（仅传入要改的字段）")
-    save.add_argument("--token", required=True, help="upload 返回的草稿 token")
+    save = sub.add_parser("upload-save", help="修改草稿元数据（只传要改的字段）")
+    save.add_argument("--id", required=True, dest="temp_id",
+                      help="草稿的临时书目 id（upload 或 uploads 返回）")
     for field, help_text in (
-            ("title", "书名（草稿最终不能为空）"),
-            ("author", "作者（草稿最终不能为空）"),
+            ("title", "书名"),
+            ("author", "作者"),
             ("publisher", "出版社"),
             ("series", "丛书"),
             ("volume", "卷"),
@@ -263,132 +115,106 @@ def build_parser():
     save.add_argument("--adult", action=argparse.BooleanOptionalAction,
                       default=None, help="是否成人内容（--adult / --no-adult）")
 
-    cover = sub.add_parser("upload-cover", help="为上传草稿上传自定义封面")
-    cover.add_argument("--token", required=True, help="upload 返回的草稿 token")
+    cover = sub.add_parser("upload-cover", help="为草稿上传自定义封面")
+    cover.add_argument("--id", required=True, dest="temp_id",
+                       help="草稿的临时书目 id")
     cover.add_argument("--file", required=True,
-                       help="用户明确给出的封面图片路径（jpg/jpeg/png/webp）")
+                       help="封面图片路径（jpg/jpeg/png/webp）")
 
-    confirm = sub.add_parser(
-        "upload-confirm",
-        help="确认提交发布草稿（公开发布；必须同时传入两个确认开关）")
-    confirm.add_argument("--token", required=True, help="upload 返回的草稿 token")
+    confirm = sub.add_parser("upload-confirm",
+                             help="确认提交发布草稿（公开发布；必须显式传入 --confirm-publish）")
+    confirm.add_argument("--id", required=True, dest="temp_id",
+                         help="草稿的临时书目 id")
+    confirm.add_argument("--content-type", default="book",
+                         help="内容类型，默认 book")
     confirm.add_argument("--confirm-publish", action="store_true",
-                         help="显式确认要发布；不传则拒绝")
-    confirm.add_argument("--rights-confirmed", action="store_true",
-                         help="确认你有权分发这本书（公版或自有版权）；不传则拒绝")
+                         help="显式确认要发布；不传会拒绝")
 
-    discard = sub.add_parser("upload-discard", help="放弃并删除上传草稿")
-    discard.add_argument("--token", required=True, help="upload 返回的草稿 token")
+    discard = sub.add_parser("upload-discard", help="放弃并删除草稿")
+    discard.add_argument("--id", required=True, dest="temp_id",
+                         help="草稿的临时书目 id")
     return parser
 
 
 def dispatch(args, client):
     command = args.command
-    if command == "config":
-        return client.call("GET", "/config")
     if command == "health":
-        return client.call("GET", "/health")
-    if command == "accounts":
-        return client.call("GET", "/accounts")
-    if command == "progress":
-        return client.call("GET", "/progress")
-    if command == "uploads":
-        return client.call("GET", "/upload")
-
+        return client.health()
+    if command == "profile":
+        return client.profile()
     if command == "search":
         _check_int_range("page", args.page, 1, 100)
+        _check_int_range("limit", args.limit, 1, 50)
         _check_int_range("year_from", args.year_from, 0, 2200)
         _check_int_range("year_to", args.year_to, 0, 2200)
-        body = {"q": args.query, "page": args.page}
+        filters = {}
         if args.language:
-            body["languages"] = list(args.language)
+            filters["languages"] = list(args.language)
         if args.extension:
-            body["extensions"] = [str(item).lower() for item in args.extension]
+            filters["extensions"] = [str(item).lower() for item in args.extension]
         if args.year_from is not None:
-            body["year_from"] = args.year_from
+            filters["year_from"] = args.year_from
         if args.year_to is not None:
-            body["year_to"] = args.year_to
+            filters["year_to"] = args.year_to
         if args.order:
-            body["order"] = args.order
+            filters["order"] = args.order
         if args.exact:
-            body["exact"] = True
-        return client.call("POST", "/search", json_body=body)
-
+            filters["exact"] = True
+        return client.search(args.query, page=args.page, limit=args.limit,
+                             filters=filters)
     if command == "download":
-        body = {"book_token": args.book_token}
-        if args.account_id:
-            body["account_id"] = args.account_id
-        return client.call("POST", "/download", json_body=body)
-
-    if command == "cancel":
-        return client.call("POST", "/cancel", json_body={"job_id": args.job_id})
-
+        _check_int_range("max_mb", args.max_mb, 1, 4096)
+        output = os.path.abspath(os.path.expanduser(str(args.output)))
+        if os.path.exists(output) and not args.overwrite:
+            raise CliError(
+                "output.exists",
+                "输出文件已存在（加 --overwrite 覆盖）: %s" % output)
+        return client.download_token(
+            args.book_token, output, overwrite=args.overwrite,
+            max_bytes=args.max_mb * 1024 * 1024, timeout=args.timeout)
+    if command == "uploads":
+        drafts = client.fetch_drafts()
+        return {"drafts": drafts, "count": len(drafts)}
+    if command == "uploaded":
+        items = client.fetch_uploaded()
+        return {"uploaded": items, "count": len(items)}
     if command == "upload":
-        path = _check_local_file(args.file, UPLOAD_EXTENSIONS, "电子书文件")
-        data = {"account_id": args.account_id} if args.account_id else None
-        with open(path, "rb") as handle:
-            files = {"file": (os.path.basename(path), handle)}
-            return client.call("POST", "/upload", files=files, data=data,
-                               timeout=300)
-
+        return client.upload_create(args.file)
     if command == "upload-save":
-        body = {"action": "save", "token": args.token}
+        updates = {}
         for field in ("title", "author", "publisher", "series", "volume",
                       "edition", "year", "pages", "language", "isbn",
                       "categories", "description"):
             value = getattr(args, field)
             if value is not None:
-                body[field] = value
+                updates[field] = value
         if args.adult is not None:
-            body["adult"] = bool(args.adult)
-        return client.call("POST", "/upload", json_body=body)
-
+            updates["adult"] = bool(args.adult)
+        if not updates:
+            raise CliError("params.invalid", "至少提供一个要修改的字段")
+        return client.upload_save(args.temp_id, updates)
     if command == "upload-cover":
-        path = _check_local_file(args.file, COVER_EXTENSIONS, "封面图片")
-        data = {"action": "cover", "token": args.token}
-        with open(path, "rb") as handle:
-            files = {"cover": (os.path.basename(path), handle)}
-            return client.call("POST", "/upload", files=files, data=data,
-                               timeout=120)
-
+        return client.upload_cover(args.temp_id, args.file)
     if command == "upload-confirm":
         if not args.confirm_publish:
             raise CliError(
                 "params.invalid",
-                "发布必须显式传入 --confirm-publish（不传只代表你还没决定发布）")
-        if not args.rights_confirmed:
-            raise CliError(
-                "params.invalid",
-                "发布必须传入 --rights-confirmed，确认你有权分发这本书")
-        return client.call("POST", "/upload", json_body={
-            "action": "confirm",
-            "token": args.token,
-            "confirm": True,
-            "rights_confirmed": True,
-        })
-
+                "发布必须显式传入 --confirm-publish")
+        return client.upload_confirm(args.temp_id,
+                                      content_type=args.content_type)
     if command == "upload-discard":
-        return client.call("POST", "/upload", json_body={
-            "action": "discard", "token": args.token})
-
+        return client.upload_discard(args.temp_id)
     raise CliError("params.invalid", "未知命令: %s" % command)
 
 
-def emit_backend_result(result):
-    if not isinstance(result, dict):
-        emit({"err": "httprequest.mybooks.failed", "msg": "服务端返回结构异常"}, 1)
-    err = result.get("err") or "httprequest.mybooks.failed"
-    if err != "ok":
-        payload = {"err": err}
-        if result.get("msg"):
-            payload["msg"] = str(result["msg"])
-        code = 2 if str(err).startswith("params.") else 1
-        emit(payload, code)
-    payload = {"err": "ok"}
-    if result.get("msg"):
-        payload["msg"] = str(result["msg"])
-    payload["data"] = result.get("data", {})
-    emit(payload, 0)
+def build_client(env, timeout=DEFAULT_TIMEOUT):
+    entry = env.get("ZLIBRARY_ENTRY_URL") or client_mod.DEFAULT_ENTRY
+    dns_mode = str(env.get("ZLIBRARY_DNS_MODE", "auto")).strip().lower()
+    if dns_mode not in ("auto", "system", "doh"):
+        dns_mode = "auto"
+    account = Account.from_env(env)
+    return ZlibClient(entry, dns_mode=dns_mode, timeout=timeout,
+                      account=account)
 
 
 def main(argv=None, client=None, env=None):
@@ -400,25 +226,16 @@ def main(argv=None, client=None, env=None):
             format="%(levelname)s %(message)s")
     env = os.environ if env is None else env
     try:
+        _check_int_range("timeout", args.timeout, 5, 120)
         if client is None:
-            missing = [name for name in REQUIRED_ENV_VARS
-                       if not str(env.get(name) or "").strip()]
-            if missing:
-                raise CliError(
-                    "params.invalid",
-                    "缺少环境变量：%s（需要 MYBOOKS_HOST、MYBOOKS_USER、"
-                    "MYBOOKS_PASSWORD）" % ", ".join(missing))
-            client = MyBooksClient(
-                env.get("MYBOOKS_HOST", ""),
-                env.get("MYBOOKS_USER", ""),
-                env.get("MYBOOKS_PASSWORD", ""),
-                verify_ssl=_env_verify_ssl(env),
-            )
-        client.sign_in()
-        result = dispatch(args, client)
-        emit_backend_result(result)
+            client = build_client(env, timeout=args.timeout)
+        data = dispatch(args, client)
+        emit({"err": "ok", "data": data}, 0)
     except CliError as exc:
         code = 2 if exc.code in ("params.invalid",) else 1
+        emit({"err": exc.code, "msg": exc.message}, code)
+    except ZlibError as exc:
+        code = 2 if str(exc.code).startswith("params.") else 1
         emit({"err": exc.code, "msg": exc.message}, code)
     except SystemExit:
         raise
