@@ -30,6 +30,20 @@ export MYBOOKS_USER="admin"
 export MYBOOKS_PASSWORD="your_password"
 ```
 
+### 电子书获取
+
+| Skill | 说明 | 版本 |
+|-------|------|------|
+| [zlibrary](zlibrary/SKILL.md) | 通过 MyBooks 的 zlibrary 外置工具搜索 Z-Library、下载并入库电子书，支持上传电子书草稿与确认发布 | 1.0.0 |
+
+使用 `zlibrary` 前需要配置 MyBooks 管理员账号，并在 MyBooks 中安装启用 `zlibrary` 外置工具（0.4.0+）：
+
+```bash
+export MYBOOKS_HOST="http://127.0.0.1:8082"
+export MYBOOKS_USER="admin"
+export MYBOOKS_PASSWORD="your_password"
+```
+
 ### 电子书处理
 
 | Skill | 说明 | 版本 |

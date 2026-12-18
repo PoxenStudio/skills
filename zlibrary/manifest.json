@@ -1,0 +1,9 @@
+{
+  "skill_id": "zlibrary",
+  "name": "Z-Library 搜书入库与上传",
+  "description": "通过 MyBooks 的 zlibrary 外置工具搜索 Z-Library、下载并入库电子书，以及上传本地电子书为草稿并确认发布",
+  "version": "1.0.0",
+  "author": "PoxenStudio",
+  "publish_date": "2026-12-18",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}
