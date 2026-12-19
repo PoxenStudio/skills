@@ -1,0 +1,10 @@
+{
+  "skill_id": "ctfiles",
+  "name": "城通网盘文件下载",
+  "description": "解析城通网盘分享链接中的访问密码，查询分享文件信息并下载到本地；不支持账号登录",
+  "version": "1.0.0",
+  "author": "Horky",
+  "category": "找书",
+  "publish_date": "2026-12-19",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}
