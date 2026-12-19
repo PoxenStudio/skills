@@ -1,0 +1,9 @@
+{
+  "skill_id": "dushupai",
+  "name": "读书派电子书下载链接",
+  "description": "从读书派检索电子书并获取城通网盘分享链接，可继续解析为城通网盘下载直链",
+  "version": "1.0.0",
+  "author": "PoxenStudio",
+  "publish_date": "2026-12-19",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}

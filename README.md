@@ -35,6 +35,7 @@ export MYBOOKS_PASSWORD="your_password"
 | Skill | 说明 | 版本 |
 |-------|------|------|
 | [zlibrary](zlibrary/SKILL.md) | 独立访问 Z-Library：搜索并下载电子书到本地，上传电子书草稿、编辑元数据/封面并确认发布，查看草稿箱与已上传状态 | 1.0.0 |
+| [dushupai](dushupai/SKILL.md) | 从读书派检索电子书，获取网盘链接并把城通网盘分享链接解析为下载直链 | 1.0.0 |
 
 使用 `zlibrary` 前需要配置 Z-Library 账号（邮箱密码或 remix Cookie）：
 
