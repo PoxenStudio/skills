@@ -2,6 +2,7 @@
   "skill_id": "douban_author",
   "name": "豆瓣作者信息查询",
   "description": "按作者名查询豆瓣作者信息（简介、属性、头像链接），并下载作者头像",
+  "category": "元数据",
   "version": "1.0.0",
   "author": "PoxenStudio",
   "publish_date": "2026-12-09",

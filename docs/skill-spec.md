@@ -84,13 +84,14 @@ description: "读写 EPUB 电子书：读取和写入元数据、按关键词查
 
 ## 3. manifest.json
 
-固定使用这七个字段：
+固定使用这八个字段：
 
 ```json
 {
   "skill_id": "epub",
   "name": "EPUB 电子书操作",
   "description": "基于 ebooklib 读写 EPUB 元数据、查找与替换正文、替换封面",
+  "category": "文件操作",
   "version": "1.0.0",
   "author": "PoxenStudio",
   "publish_date": "2026-12-09",
@@ -103,13 +104,24 @@ description: "读写 EPUB 电子书：读取和写入元数据、按关键词查
 | `skill_id` | 与目录名、frontmatter `name` 一致 |
 | `name` | 面向人的名称，可以用中文 |
 | `description` | 一句话摘要，含义与 `SKILL.md` 的 description 一致即可，不要求逐字相同 |
+| `category` | 所属类别，必填，只能取 `找书`、`元数据`、`文件操作`、`藏书管理` 之一 |
 | `version` | SemVer，版本唯一来源 |
 | `author` | 仓库内 skill 填 `PoxenStudio`；引入上游 skill 时保留原作者 |
 | `publish_date` | `YYYY-MM-DD`，首次发布日期；没有发版流程要求时不要每次修改都改它 |
 | `repo_url` | 源码仓库地址；仓库内 skill 默认填本仓库 |
 
+`category` 类别说明：
+
+| 类别 | 说明 | 示例 skill |
+|------|------|-----------|
+| `找书` | 检索并获取电子书下载资源 | `zlibrary`、`dushupai` |
+| `元数据` | 检索图书或作者元数据，用于补全书籍信息 | `douban`、`baike`、`douban_author` |
+| `文件操作` | 对电子书、音频、地图等文件做生成、转换或处理 | `epub`、`epub-creator`、`edge-tts` |
+| `藏书管理` | 连接书库，管理书籍、阅读状态和书单 | `mybooks` |
+
 - 文件必须是合法 UTF-8 JSON，不能有注释和尾随逗号。
 - `description` 不要写换行，保持一行。
+- `category` 只能填一个类别，不写多个，也不自行新增类别。
 
 ## 4. scripts
 
@@ -271,7 +283,7 @@ lxml>=5.0.0
 ## 9. 新建流程
 
 1. 明确 skill 的触发场景、输入、输出、失败路径，以及它和相邻 skill 的边界。
-2. 建目录，先写 `manifest.json`，确定 `skill_id` 和版本。
+2. 建目录，先写 `manifest.json`，确定 `skill_id`、`category` 和版本。
 3. 实现脚本，先把 stdout JSON、错误码和退出码跑通。
 4. 写 `SKILL.md`，补 Requirements、Usage、参数表、Response 和 Notes。
 5. 在 README 对应分类登记。
@@ -286,7 +298,7 @@ lxml>=5.0.0
 |-------|------|
 | `mybooks` | 使用 `<tool> '<json-args>'` 的单入口调用，不是子命令风格；frontmatter 用 `metadata` 声明环境变量、网络和文件权限 |
 | `cangjie` | 引入的上游 skill，自带 schemas、methodology、templates 等目录，保留上游结构 |
-| `openstreet-map` | 入口在 `tools/`，frontmatter 没有 `allowed-tools`，版本写在 SKILL.md |
+| `openstreet-map` | 入口在 `tools/`，frontmatter 没有 `allowed-tools` |
 | `wuming` | 以 MCP 工具为主、HTTP API 为备用；目录名 `wuming` 与 frontmatter `name: wuming-books` 不一致，属于历史遗留 |
 | `epub` | 基于 ebooklib，写回会升级到 EPUB3；该行为已写入 Notes |
 
@@ -357,6 +369,7 @@ python3 <skill-installation-path>/scripts/example_api.py search --title "三体"
   "skill_id": "example-skill",
   "name": "Example 元数据",
   "description": "从示例站点检索图书元数据",
+  "category": "元数据",
   "version": "1.0.0",
   "author": "PoxenStudio",
   "publish_date": "2026-12-11",

@@ -2,6 +2,7 @@
   "skill_id": "zlibrary",
   "name": "Z-Library 独立搜书下载与上传",
   "description": "独立搜索 Z-Library 并下载电子书到本地，支持上传本地电子书为草稿、编辑元数据/封面、确认发布，以及查看草稿箱与已上传状态",
+  "category": "找书",
   "version": "1.0.0",
   "author": "黏菌",
   "publish_date": "2026-12-18",

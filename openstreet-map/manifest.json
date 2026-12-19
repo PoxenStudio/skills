@@ -1,0 +1,10 @@
+{
+  "skill_id": "openstreet-map",
+  "name": "OpenStreetMap 地理编码与地图生成",
+  "description": "用 OpenStreetMap 做地点地理编码，或为多个地点生成带标注的地图图片",
+  "category": "文件操作",
+  "version": "1.0.0",
+  "author": "PoxenStudio",
+  "publish_date": "2026-12-09",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}

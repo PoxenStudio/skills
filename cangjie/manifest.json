@@ -2,6 +2,7 @@
   "skill_id": "cangjie",
   "name": "仓颉Skill",
   "description": "把书蒸馏成可执行的 Agent Skills",
+  "category": "藏书管理",
   "version": "1.0.0",
   "author": "kangarooking ",
   "publish_date": "2026-12-09",

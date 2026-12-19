@@ -2,6 +2,7 @@
   "skill_id": "calibre",
   "name": "GoogleBooks及Amazon图书刮削",
   "description": "通过 Google Books 与 Amazon.com 检索图书元数据（书名、作者、出版社、ISBN、出版时间、简介、评分与封面链接）",
+  "category": "元数据",
   "version": "1.0.0",
   "author": "PoxenStudio",
   "publish_date": "2026-12-09",
