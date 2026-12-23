@@ -1,0 +1,10 @@
+{
+  "skill_id": "pdf-minify",
+  "name": "PDF 精简",
+  "description": "通过页面渲染、缩放、图像处理与重新编码来精简扫描版和图片型 PDF",
+  "category": "文件操作",
+  "version": "1.0.0",
+  "author": "PoxenStudio",
+  "publish_date": "2026-12-23",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}

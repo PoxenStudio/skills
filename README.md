@@ -54,6 +54,7 @@ export ZLIBRARY_PASSWORD="your_password"
 | [epub-translator](epub-translator/SKILL.md) | 拆包提取 EPUB 正文段落，由 agent 翻译后回填译文并重新封包，保留原样式，支持段落级双语共存 | 1.0.0 |
 | [epub-creator](epub-creator/SKILL.md) | 将 agent 指定的内容生成 EPUB，支持 JSON 项目文件或 Markdown 分章，可配置元数据、封面图、CSS 和章节目录 | 1.0.0 |
 | [pdf](pdf/SKILL.md) | 读取和写入 PDF 元数据，检查页面与嵌入图片信息，并将指定页面导出为 JPEG/PNG | 1.0.0 |
+| [pdf-minify](pdf-minify/SKILL.md) | 通过页面渲染、缩放、图像处理与重新编码来精简扫描版和图片型 PDF | 1.0.0 |
 
 ### 语音合成
 
