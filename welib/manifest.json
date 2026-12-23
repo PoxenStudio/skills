@@ -1,0 +1,10 @@
+{
+  "skill_id": "welib",
+  "name": "WeLib 书籍搜索与下载",
+  "description": "登录WeLib，按书名、MD5 等搜索并下载。如果登录需要验证码，需提供网页登录后的Cookies。",
+  "category": "找书",
+  "version": "1.0.0",
+  "author": "Horky",
+  "publish_date": "2026-12-23",
+  "repo_url": "https://github.com/PoxenStudio/skills"
+}

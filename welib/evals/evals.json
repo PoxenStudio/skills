@@ -1,0 +1,23 @@
+{
+  "skill_name": "welib",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "在 https://welib.gl/ 搜索《The Time Machine》，列出 epub 格式结果并下载第一个到 ~/Downloads/the-time-machine.epub。",
+      "expected_output": "使用 welib skill 的 title/query 搜索和 download 命令，安全拒绝覆盖已有文件，并返回 JSON 结果。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "用 MD5 982ef6c76d15f9136625322ff98e40e6 在 WeLib 查找匹配书籍。",
+      "expected_output": "先使用 md5: 查询，校验 32 位十六进制，并只接受实际 MD5 匹配的结果。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "登录 WeLib 查看我的账户状态；如果站点要求 hCaptcha，不要尝试绕过验证码，提示我提供会话 Cookie。",
+      "expected_output": "不保存或输出密码；遇到 hCaptcha 返回 accounts.captcha_required。",
+      "files": []
+    }
+  ]
+}
