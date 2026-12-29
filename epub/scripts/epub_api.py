@@ -8,6 +8,7 @@ import os
 import posixpath
 import re
 import sys
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -42,6 +43,9 @@ XML_ENCODING_RE = re.compile(rb"<\?xml[^>]*encoding\s*=\s*[\"']([^\"']+)[\"']", 
 HTML_CHARSET_RE = re.compile(rb"<meta[^>]+charset\s*=\s*[\"']?\s*([A-Za-z0-9_-]+)", re.I)
 LINK_TAG_RE = re.compile(r"<link\b[^>]*>", re.I)
 ATTR_PAIR_RE = re.compile(r"([\w:-]+)\s*=\s*[\"']([^\"']*)[\"']")
+MYBOOKS_SOCIAL = "mybooks/social.json"
+MYBOOKS_EXTENSION = "mybooks/extension.json"
+EXTENSION_LABELS = {"annotations": "批注", "bottles": "漂流瓶"}
 
 
 class ParamsError(Exception):
@@ -169,8 +173,66 @@ def load_book(path):
     book.FOLDER_NAME = reader.opf_dir or "EPUB"
     book._display_root = reader.opf_dir
     book._opf_file = reader.opf_file
+    book._source_path = target
     LOG.debug("读取完成: %s（%s 个条目，OPF %s）", target, len(book.items), reader.opf_file)
     return book
+
+
+def _member_json(archive, name):
+    try:
+        raw = archive.read(name)
+    except KeyError:
+        return None
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _count_items(value):
+    if isinstance(value, list):
+        return len(value)
+    if isinstance(value, dict):
+        for key in ("items", "annotations", "bottles"):
+            if isinstance(value.get(key), list):
+                return len(value[key])
+    return 0
+
+
+def _to_int(value):
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def detect_extensions(path):
+    try:
+        with zipfile.ZipFile(path) as archive:
+            social = _member_json(archive, MYBOOKS_SOCIAL)
+            extension = _member_json(archive, MYBOOKS_EXTENSION)
+    except (zipfile.BadZipFile, OSError) as exc:
+        LOG.debug("读取扩展失败: %s（%s）", path, exc)
+        return []
+    if social is None and extension is None:
+        return []
+    counts = {"annotations": 0, "bottles": 0}
+    stats = extension.get("stats") if isinstance(extension, dict) else None
+    if isinstance(stats, dict):
+        for key in counts:
+            counts[key] = _to_int(stats.get(key))
+    if social is not None:
+        for key in counts:
+            if key in social:
+                counts[key] = _count_items(social.get(key))
+    hints = [
+        {"name": key, "label": EXTENSION_LABELS[key], "count": counts[key]}
+        for key in ("annotations", "bottles")
+        if counts[key] > 0
+    ]
+    LOG.debug("扩展检测: %s -> %s", path, hints)
+    return hints
 
 
 def _dc_entries(book, tag):
@@ -291,6 +353,7 @@ def metadata_dict(book):
         "modified": modified,
         "version": book.version or "",
         "cover": cover_info(book),
+        "extensions": detect_extensions(getattr(book, "_source_path", "")),
     }
 
 
@@ -538,6 +601,22 @@ class SkillWriter(epub.EpubWriter):
             spine = root.find("spine")
             if spine is not None:
                 spine.attrib.pop("toc", None)
+
+    def _entry_name(self, name):
+        if not self.book.FOLDER_NAME:
+            return posixpath.normpath(name)
+        return posixpath.normpath(posixpath.join(self.book.FOLDER_NAME, name))
+
+    def _write_items(self):
+        for item in self.book.get_items():
+            if isinstance(item, epub.EpubNcx):
+                self.out.writestr(self._entry_name(item.file_name), self._get_ncx())
+            elif isinstance(item, epub.EpubNav):
+                self.out.writestr(self._entry_name(item.file_name), self._get_nav(item))
+            elif item.manifest:
+                self.out.writestr(self._entry_name(item.file_name), item.get_content())
+            else:
+                self.out.writestr(item.file_name, item.get_content())
 
 
 def save_book(book, target):

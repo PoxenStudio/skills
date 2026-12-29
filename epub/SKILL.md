@@ -1,7 +1,7 @@
 ---
 name: epub
 allowed-tools: Bash(python3:*)
-description: "读写 EPUB 电子书：读取和写入元数据、按关键词查找与替换正文、替换封面。基于 ebooklib 实现。"
+description: "读写 EPUB 电子书：读取和写入元数据（含 mybooks 批注/漂流瓶扩展检测）、按关键词查找与替换正文、替换封面。基于 ebooklib 实现。"
 ---
 
 # EPUB Tools
@@ -53,7 +53,7 @@ python3 <skill-installation-path>/scripts/epub_api.py cover set --file book.epub
 |------|------|------|------|
 | `--file` | string | 是 | EPUB 文件路径 |
 
-返回书名、作者、出版社、语言、日期、标识、简介、标签、修改时间、版本、封面信息。
+返回书名、作者、出版社、语言、日期、标识、简介、标签、修改时间、版本、封面信息，以及检测到的扩展列表 `extensions`（含 mybooks 批注、漂流瓶扩展时给出 `name`、`label`、`count`）。
 
 ### metadata set
 
@@ -127,11 +127,17 @@ python3 <skill-installation-path>/scripts/epub_api.py cover set --file book.epub
         "href": "OEBPS/Images/cover.jpg",
         "media_type": "image/jpeg",
         "size": 123456
-      }
+      },
+      "extensions": [
+        {"name": "annotations", "label": "批注", "count": 5},
+        {"name": "bottles", "label": "漂流瓶", "count": 3}
+      ]
     }
   }
 }
 ```
+
+`extensions` 为空数组表示未检测到扩展。
 
 正文查找返回：
 
@@ -193,6 +199,7 @@ python3 <skill-installation-path>/scripts/epub_api.py cover set --file book.epub
 
 ## Notes
 
+- 扩展检测读取 `mybooks/social.json` 的 `annotations`/`bottles` 数量，缺失时回退到 `mybooks/extension.json` 的 `stats`；任一数量大于 0 才在 `extensions` 中列出。
 - 查找和替换只处理正文 XHTML，排除 `nav`；自动跳过 `<script>`、`<style>` 内容。被标签拆开的词（如 `三<em>体</em>`）不会匹配。
 - 写回时保留原 OPF 所在目录；未改动的 XHTML 按原始字节写回，不套用 ebooklib 的章节模板。OPF 位于压缩包根目录的 EPUB 会被整理到 `EPUB/` 目录。
 - `nav.xhtml` 和 NCX 会由 ebooklib 根据目录重新生成，导航里的额外自定义内容可能丢失。

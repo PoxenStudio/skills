@@ -3,8 +3,8 @@
   "name": "EPUB 电子书操作",
   "description": "基于 ebooklib 读写 EPUB 元数据、查找与替换正文、替换封面",
   "category": "文件操作",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "PoxenStudio",
-  "publish_date": "2026-12-09",
+  "publish_date": "2026-12-29",
   "repo_url": "https://github.com/PoxenStudio/skills"
 }
