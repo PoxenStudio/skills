@@ -95,7 +95,8 @@ description: "读写 EPUB 电子书：读取和写入元数据、按关键词查
   "version": "1.0.0",
   "author": "PoxenStudio",
   "publish_date": "2026-12-09",
-  "repo_url": "https://github.com/PoxenStudio/skills"
+  "repo_url": "https://github.com/PoxenStudio/skills",
+  "license": "MIT",
 }
 ```
 
@@ -109,6 +110,10 @@ description: "读写 EPUB 电子书：读取和写入元数据、按关键词查
 | `author` | 仓库内 skill 填 `PoxenStudio`；引入上游 skill 时保留原作者 |
 | `publish_date` | `YYYY-MM-DD`，首次发布日期；没有发版流程要求时不要每次修改都改它 |
 | `repo_url` | 源码仓库地址；仓库内 skill 默认填本仓库 |
+| `license` | MIT、GPL、BSD 等，与 `SKILL.md` 的 `metadata` 一致 |
+| `link` | 可选的下载链接，如果提供将从指定链接下载 skill，而不是MyBooks服务器 |
+
+
 
 `category` 类别说明：
 
